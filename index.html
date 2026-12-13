@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Holding Triple A — Sistema de Asistencia y Reportes</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+
+<body>
+
+  <!-- Login -->
+  <section id="loginScreen">
+    <div class="login-card">
+      <h2>Holding Triple A</h2>
+      <p>Sistema Centralizado de Asistencia y Reportes Corporativos</p>
+
+      <label for="txtUsuario">Usuario Corporativo</label>
+      <input type="text" id="txtUsuario" value="admin@holdingtriplea.cl" placeholder="correo@holdingtriplea.cl" />
+
+      <label for="txtPassword">Contraseña</label>
+      <input type="password" id="txtPassword" value="••••••••" placeholder="Ingrese su contraseña" />
+
+      <label class="checkbox-inline">
+        <input type="checkbox" id="chkRecordar" checked /> Recordar sesión en este equipo
+      </label>
+
+      <button class="btn btn-full" id="btnIngresar" onclick="login()">Ingresar al Sistema</button>
+    </div>
+  </section>
+
+  <!-- App principal (se muestra después del login) -->
+  <div id="appLayout">
+    <!-- Menú lateral -->
+    <aside class="sidebar">
+      <h2>Holding Triple A</h2>
+      <small>Departamento TI • +250 Trabajadores</small>
+
+      <button class="nav-btn active" onclick="showScreen('dashboard', this)">📊 1. Dashboard Holding</button>
+      <button class="nav-btn" onclick="showScreen('usuarios', this)">👤 2. Gestión de Usuarios</button>
+      <button class="nav-btn" onclick="showScreen('asistencia', this)">🕒 3. Reporte Asistencia</button>
+      <button class="nav-btn" onclick="showScreen('demografico', this)">📈 4. Reportes Demográficos</button>
+
+      <button class="nav-btn logout-btn" onclick="logout()">Cerrar Sesión</button>
+    </aside>
+
+    <main class="main-content">
+
+      <!-- Dashboard: total de empleados por empresa -->
+      <section id="dashboard" class="screen active">
+        <h1>Dashboard Ejecutivo — Total de Empleados por Empresa</h1>
+        <div class="grid-3" id="kpiContainer"></div>
+
+        <div class="card">
+          <h3>Política de Integridad Corporativa Aplicada</h3>
+          <p class="muted-text">
+            Cada trabajador se encuentra asignado de forma exclusiva a una única empresa del holding
+            (<strong>Austral Corp</strong>, <strong>American Tur</strong> o <strong>Astral Trip</strong>),
+            eliminando la antigua multiasignación y optimizando las consultas solicitadas por el Directorio.
+          </p>
+        </div>
+      </section>
+
+      <!-- Gestión de usuarios -->
+      <section id="usuarios" class="screen">
+        <h1>Creación y Control de Usuarios / Trabajadores</h1>
+        <div class="card">
+          <div class="form-grid">
+            <div>
+              <label for="txtRun">RUN Trabajador</label>
+              <input type="text" id="txtRun" placeholder="Ej: 18.456.789-K" />
+            </div>
+            <div>
+              <label for="txtNombre">Nombre Completo</label>
+              <input type="text" id="txtNombre" placeholder="Ej: Camila Rojas Díaz" />
+            </div>
+            <div>
+              <label for="cmbEmpresa">Empresa (Asignación Única)</label>
+              <select id="cmbEmpresa">
+                <option value="Austral Corp">Austral Corp</option>
+                <option value="American Tur">American Tur</option>
+                <option value="Astral Trip">Astral Trip</option>
+              </select>
+            </div>
+            <div>
+              <label for="cmbEstadoCivil">Estado Civil</label>
+              <select id="cmbEstadoCivil">
+                <option value="Soltero/a">Soltero/a</option>
+                <option value="Casado/a">Casado/a</option>
+                <option value="Divorciado/a">Divorciado/a</option>
+                <option value="Viudo/a">Viudo/a</option>
+              </select>
+            </div>
+            <div>
+              <label for="cmbComuna">Comuna de Residencia</label>
+              <select id="cmbComuna">
+                <option value="Santiago">Santiago</option>
+                <option value="Pudahuel">Pudahuel</option>
+                <option value="Maipú">Maipú</option>
+                <option value="Providencia">Providencia</option>
+                <option value="Las Condes">Las Condes</option>
+              </select>
+            </div>
+            <div>
+              <label for="cmbRol">Rol en el Sistema</label>
+              <select id="cmbRol">
+                <option value="Trabajador">Trabajador</option>
+                <option value="Gerente">Gerente</option>
+                <option value="Analista TI">Analista TI</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="checkbox-inline">
+            <input type="checkbox" id="chkActivo" checked /> Usuario Activo en el Sistema
+          </label>
+
+          <button class="btn" id="btnGuardar" onclick="addEmployee()">Guardar Trabajador</button>
+          <button class="btn btn-secondary" id="btnLimpiar" onclick="clearForm()">Limpiar</button>
+        </div>
+
+        <div class="card">
+          <h3>Nómina Registrada</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>RUN</th>
+                <th>Nombre</th>
+                <th>Empresa</th>
+                <th>Estado Civil</th>
+                <th>Comuna</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Reporte de asistencia -->
+      <section id="asistencia" class="screen">
+        <h1>Registro de Asistencia por Empresa y Empleado</h1>
+        <div class="card">
+          <div class="form-grid">
+            <div>
+              <label for="filterEmpresaAsis">Filtrar por Empresa</label>
+              <select id="filterEmpresaAsis" onchange="renderAttendance()">
+                <option value="TODAS">Todas las empresas del Holding</option>
+                <option value="Austral Corp">Austral Corp</option>
+                <option value="American Tur">American Tur</option>
+                <option value="Astral Trip">Astral Trip</option>
+              </select>
+            </div>
+            <div>
+              <label for="searchEmpAsis">Buscar por Empleado (Nombre o RUN)</label>
+              <input type="text" id="searchEmpAsis" placeholder="Buscar..." oninput="renderAttendance()" />
+            </div>
+          </div>
+          <button class="btn btn-success" id="btnExportarCSV" onclick="exportCSV()">⬇ Exportar Reporte CSV</button>
+        </div>
+
+        <div class="card">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>RUN</th>
+                <th>Empleado</th>
+                <th>Empresa</th>
+                <th>Entrada</th>
+                <th>Salida</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="attendanceBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Reportes demográficos (estado civil y comuna) -->
+      <section id="demografico" class="screen">
+        <h1>Reportes Demográficos por Empresa</h1>
+        <div class="card">
+          <label for="filterEmpresaDemo">Seleccionar Empresa para Análisis</label>
+          <select id="filterEmpresaDemo" onchange="renderDemographics()">
+            <option value="Austral Corp">Austral Corp</option>
+            <option value="American Tur">American Tur</option>
+            <option value="Astral Trip">Astral Trip</option>
+          </select>
+        </div>
+
+        <div class="form-grid">
+          <div class="card">
+            <h3>Cantidad de Personal por Estado Civil</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>Estado Civil</th>
+                  <th>Cantidad</th>
+                </tr>
+              </thead>
+              <tbody id="estadoCivilBody"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <h3>Cantidad de Personal por Comuna</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>Comuna</th>
+                  <th>Cantidad</th>
+                </tr>
+              </thead>
+              <tbody id="comunaBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+
+</html>
