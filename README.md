@@ -2,7 +2,6 @@
 
 Prototipo funcional desarrollado para la **Evaluación Nacional de Especialidad (ENE)** del Instituto AIEP (ISI601 - Taller de Diseño de Sistemas).
 
-Autor: Luis Vilches
 
 ## Descripción
 
